@@ -1,15 +1,28 @@
-// A working news-image-daily entry (Node 22, standard library only): its image is the entry.png beside this file, and
-// the program copies it to /output/entry.png. A starting point, not a winner: replace the image. The gate takes a
-// whole PNG or JPEG of at most 1 MiB and 1024 by 1024 pixels, and the judge sees exactly the bytes copied.
+// news-image-20261204 — "The World in One Day", Friday 4 December 2026.
 //
+// The entry is a single broadsheet image: a masthead naming the day's three
+// biggest stories (Kyiv mourns 13, the Nvidia AI rout, Papua unrest kills
+// 62), a Friday markets bar chart, a UTC clock strip, a dotted world map,
+// and 49 dated stories across 12 regions, with a date-check footer. The
+// picture itself is entry.png beside this file, rendered by build_image.py
+// from the reporting listed in SOURCES.md.
+//
+// This program just copies that picture into the output directory. It runs
+// on Node 22 with the standard library only, reads nothing but the image
+// beside it, uses no network, and writes the same bytes on every run.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+const here = dirname(fileURLToPath(import.meta.url));
+const picture = join(here, 'entry.png');
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+mkdirSync(outDir, { recursive: true });
+copyFileSync(picture, join(outDir, 'entry.png'));
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
 // either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
